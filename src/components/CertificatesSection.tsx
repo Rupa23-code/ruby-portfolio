@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Download, ExternalLink, Eye, FileText, X } from 'lucide-react';
+import { Award, Download, ExternalLink, Eye, FileText, X } from 'lucide-react';
 import {
   VERIFIED_CERTIFICATES,
   type VerifiedCertificate,
@@ -50,11 +50,38 @@ export function CertificatesSection() {
           </h2>
         </div>
         <p className="font-mono text-xs tabular-nums" style={{ color: 'var(--text-secondary)' }}>
-          {VERIFIED_CERTIFICATES.length} VERIFIED CERTIFICATES
+          {VERIFIED_CERTIFICATES.length === 0
+            ? 'CREDENTIAL ARCHIVE PENDING UPDATE'
+            : `${VERIFIED_CERTIFICATES.length} VERIFIED CERTIFICATES`}
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {VERIFIED_CERTIFICATES.length === 0 ? (
+        <div
+          className="flex flex-col items-center justify-center border p-10 text-center sm:p-14"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-hairline)',
+          }}
+        >
+          <div
+            className="mb-4 flex h-12 w-12 items-center justify-center border"
+            style={{
+              backgroundColor: 'var(--bg-elevated)',
+              borderColor: 'var(--border-accent)',
+            }}
+          >
+            <Award className="h-5 w-5" style={{ color: 'var(--accent-bright)' }} />
+          </div>
+          <h3 className="font-display text-xl font-semibold" style={{ color: 'var(--text-primary)' }}>
+            Credentials Archive Updating Soon
+          </h3>
+          <p className="mt-2 max-w-md text-sm" style={{ color: 'var(--text-secondary)' }}>
+            Verified training certificates and internship credentials will be published in this section shortly.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {VERIFIED_CERTIFICATES.map((cert, idx) => {
           const hasValidLink = isSafeHttpUrl(cert.credentialLink);
           const previewSrc = cert.previewHash
@@ -203,7 +230,8 @@ export function CertificatesSection() {
             </motion.article>
           );
         })}
-      </div>
+        </div>
+      )}
 
       {/* Lightbox Certificate Viewer */}
       <AnimatePresence>

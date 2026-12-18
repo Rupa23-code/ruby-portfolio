@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowDownRight, Download, ImagePlus, RotateCcw, Shield, Terminal } from 'lucide-react';
+import { ArrowDownRight, Download, Shield, Terminal } from 'lucide-react';
 import { HERO_MEDIA, PROFILE_INFO, RESUME_FILE, type SecurityMode } from '../data/portfolioData';
 
 interface HeroSectionProps {
@@ -16,80 +16,14 @@ const HUD_LABELS_COMMON = [
 ];
 
 export function HeroSection({ mode, onToggleMode }: HeroSectionProps) {
-  const [customRedSrc, setCustomRedSrc] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem('rupasri_hero_red');
-    } catch {
-      return null;
-    }
-  });
-  const [customBlueSrc, setCustomBlueSrc] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem('rupasri_hero_blue');
-    } catch {
-      return null;
-    }
-  });
   const [imageError, setImageError] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const activeMedia = mode === 'red' ? HERO_MEDIA.red : HERO_MEDIA.blue;
-  const currentSrc =
-    mode === 'red' ? customRedSrc || HERO_MEDIA.red.src : customBlueSrc || HERO_MEDIA.blue.src;
-
-  const hasCustomImage = mode === 'red' ? Boolean(customRedSrc) : Boolean(customBlueSrc);
+  const currentSrc = activeMedia.src;
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const allowedTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/avif'];
-    if (!allowedTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
-      e.target.value = '';
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string' && reader.result.startsWith('data:image/')) {
-        setImageError(false);
-        if (mode === 'red') {
-          setCustomRedSrc(reader.result);
-          try {
-            localStorage.setItem('rupasri_hero_red', reader.result);
-          } catch {
-            // ignore storage quota errors
-          }
-        } else {
-          setCustomBlueSrc(reader.result);
-          try {
-            localStorage.setItem('rupasri_hero_blue', reader.result);
-          } catch {
-            // ignore storage quota errors
-          }
-        }
-      }
-    };
-    reader.readAsDataURL(file);
-    e.target.value = '';
-  };
-
-  const resetCustomPhoto = () => {
-    setImageError(false);
-    if (mode === 'red') {
-      setCustomRedSrc(null);
-      try {
-        localStorage.removeItem('rupasri_hero_red');
-      } catch {}
-    } else {
-      setCustomBlueSrc(null);
-      try {
-        localStorage.removeItem('rupasri_hero_blue');
-      } catch {}
-    }
   };
 
   return (
@@ -424,9 +358,9 @@ export function HeroSection({ mode, onToggleMode }: HeroSectionProps) {
             </div>
           ))}
 
-          {/* Bottom Portrait Frame Identity Bar + Replaceable Photo Control */}
+          {/* Bottom Portrait Frame Identity Bar */}
           <div
-            className="absolute inset-x-0 bottom-0 flex items-center justify-between border-t px-4 py-3 backdrop-blur-md"
+            className="absolute inset-x-0 bottom-0 border-t px-4 py-3 backdrop-blur-md"
             style={{
               backgroundColor:
                 mode === 'red' ? 'rgba(23, 8, 12, 0.84)' : 'rgba(20, 38, 65, 0.86)',
@@ -434,46 +368,12 @@ export function HeroSection({ mode, onToggleMode }: HeroSectionProps) {
                 mode === 'red' ? 'rgba(229, 57, 80, 0.32)' : 'rgba(71, 133, 217, 0.36)',
             }}
           >
-            <div>
-              <p className="font-mono text-[11px] tracking-wider text-white/90">
-                {mode === 'red' ? 'RED TEAM // OFFENSIVE MINDSET' : 'BLUE TEAM // DEFENSIVE IMPACT'}
-              </p>
-              <p className="font-mono text-[11px] text-white/65">
-                {PROFILE_INFO.altTagline}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handlePhotoUpload}
-                className="sr-only"
-                aria-label="Upload custom hero portrait"
-              />
-              {hasCustomImage && (
-                <button
-                  type="button"
-                  onClick={resetCustomPhoto}
-                  title="Restore default portrait"
-                  aria-label="Restore default portrait"
-                  className="inline-flex h-8 w-8 items-center justify-center border border-white/25 text-white/85 transition-colors hover:bg-white/10"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                title="Replace hero portrait"
-                aria-label="Replace hero portrait"
-                className="inline-flex h-8 items-center gap-1.5 border border-white/25 px-2.5 font-mono text-[11px] text-white/90 transition-colors hover:bg-white/10"
-              >
-                <ImagePlus className="h-3.5 w-3.5" />
-                <span className="hidden lg:inline">Swap</span>
-              </button>
-            </div>
+            <p className="font-mono text-[11px] tracking-wider text-white/90">
+              {mode === 'red' ? 'RED TEAM // OFFENSIVE MINDSET' : 'BLUE TEAM // DEFENSIVE IMPACT'}
+            </p>
+            <p className="font-mono text-[11px] text-white/65">
+              {PROFILE_INFO.altTagline}
+            </p>
           </div>
         </motion.div>
       </div>

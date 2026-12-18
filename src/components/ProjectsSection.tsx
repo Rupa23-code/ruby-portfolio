@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  ArrowDownRight,
   Check,
-  ExternalLink,
   Eye,
   FileLock2,
   FolderLock,
+  Lock,
   Pencil,
   X,
 } from 'lucide-react';
@@ -15,16 +16,26 @@ import {
   type ProjectItem,
 } from '../data/portfolioData';
 
-function isSafeExternalUrl(raw: string): boolean {
-  const trimmed = raw.trim();
-  if (!trimmed) return false;
-  try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-  } catch {
-    return false;
-  }
-}
+const REPORT_PRIVACY_NOTICES: Record<string, { headline: string; detail: string }> = {
+  'vips-vapt': {
+    headline:
+      "Hey, reports are meant to be secret. Interested in someone else's report? Why don't we try finding yours instead?",
+    detail:
+      'Every assessment stays strictly between the researcher and the target team. Reach out if you would like a security review for your own application.',
+  },
+  'mustek-assessment': {
+    headline:
+      "Privacy matters here, so I can't share the reports YET! Client findings stay locked behind responsible disclosure.",
+    detail:
+      'Only sanitized scope metadata is displayed publicly to protect infrastructure details and remediation timelines.',
+  },
+  'rugtek-research': {
+    headline:
+      "I can't share someone else's weaknesses or internal findings—security research runs on trust and confidentiality.",
+    detail:
+      'Curious about my VAPT methodology or want to collaborate on securing your web surface? Let’s connect directly.',
+  },
+};
 
 export function ProjectsSection() {
   const [reportCount, setReportCount] = useState<string>(() => {
@@ -37,24 +48,8 @@ export function ProjectsSection() {
   const [editingCount, setEditingCount] = useState(false);
   const [draftCount, setDraftCount] = useState(reportCount);
 
-  const [projects, setProjects] = useState<ProjectItem[]>(() => {
-    try {
-      const savedLinks = localStorage.getItem('rupasri_project_links');
-      if (!savedLinks) return PROJECTS_LIST;
-      const map = JSON.parse(savedLinks) as Record<string, string>;
-      return PROJECTS_LIST.map((p) => ({
-        ...p,
-        reportUrl: typeof map[p.id] === 'string' ? map[p.id] : p.reportUrl,
-      }));
-    } catch {
-      return PROJECTS_LIST;
-    }
-  });
-
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [archiveOpen, setArchiveOpen] = useState(false);
-  const [draftUrl, setDraftUrl] = useState('');
-  const [urlError, setUrlError] = useState('');
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -69,8 +64,6 @@ export function ProjectsSection() {
 
   const openReportModal = (project: ProjectItem) => {
     setSelectedProject(project);
-    setDraftUrl(project.reportUrl);
-    setUrlError('');
   };
 
   const saveReportCount = () => {
@@ -82,27 +75,11 @@ export function ProjectsSection() {
     } catch {}
   };
 
-  const saveProjectReportUrl = () => {
-    if (!selectedProject) return;
-    const trimmed = draftUrl.trim();
-    if (trimmed && !isSafeExternalUrl(trimmed)) {
-      setUrlError('Please enter a valid http:// or https:// URL, or leave blank for redacted preview.');
-      return;
-    }
-    const updated = projects.map((p) =>
-      p.id === selectedProject.id ? { ...p, reportUrl: trimmed } : p
-    );
-    setProjects(updated);
-    setSelectedProject({ ...selectedProject, reportUrl: trimmed });
-    setUrlError('');
-
-    try {
-      const map: Record<string, string> = {};
-      updated.forEach((p) => {
-        if (p.reportUrl) map[p.id] = p.reportUrl;
-      });
-      localStorage.setItem('rupasri_project_links', JSON.stringify(map));
-    } catch {}
+  const scrollToContact = () => {
+    setSelectedProject(null);
+    setArchiveOpen(false);
+    const el = document.getElementById('contact');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
@@ -284,7 +261,7 @@ export function ProjectsSection() {
 
       {/* Featured Projects Grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {projects.map((project, idx) => (
+        {PROJECTS_LIST.map((project, idx) => (
           <motion.article
             key={project.id}
             initial={{ opacity: 0, y: 14 }}
@@ -357,22 +334,9 @@ export function ProjectsSection() {
                   <span>View Report</span>
                 </button>
 
-                {project.reportUrl && isSafeExternalUrl(project.reportUrl) ? (
-                  <a
-                    href={project.reportUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-mono text-xs underline-offset-4 hover:underline"
-                    style={{ color: 'var(--accent-bright)' }}
-                  >
-                    <span>External</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                ) : (
-                  <span className="font-mono text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                    Restricted Access
-                  </span>
-                )}
+                <span className="font-mono text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                  Confidential
+                </span>
               </div>
             </div>
           </motion.article>
@@ -424,17 +388,36 @@ export function ProjectsSection() {
                 </button>
               </div>
 
-              <div className="mt-5 space-y-4">
-                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  {selectedProject.summary}
-                </p>
+              <div className="mt-5 space-y-5">
+                {/* Confidentiality Notice */}
+                <div
+                  className="border p-5"
+                  style={{
+                    backgroundColor: 'var(--bg-elevated)',
+                    borderColor: 'var(--border-accent)',
+                  }}
+                >
+                  <div className="flex items-center gap-2 font-mono text-xs tracking-wider" style={{ color: 'var(--accent-bright)' }}>
+                    <Lock className="h-3.5 w-3.5" />
+                    <span>CONFIDENTIALITY NOTICE</span>
+                  </div>
+                  <p
+                    className="mt-2.5 font-display text-lg font-semibold leading-snug"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    {(REPORT_PRIVACY_NOTICES[selectedProject.id] || REPORT_PRIVACY_NOTICES['vips-vapt']).headline}
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                    {(REPORT_PRIVACY_NOTICES[selectedProject.id] || REPORT_PRIVACY_NOTICES['vips-vapt']).detail}
+                  </p>
+                </div>
 
                 <div
                   className="space-y-2 border p-4 font-mono text-xs"
                   style={{
-                    backgroundColor: 'var(--bg-elevated)',
+                    backgroundColor: 'var(--bg-canvas)',
                     borderColor: 'var(--border-hairline)',
-                    color: 'var(--text-primary)',
+                    color: 'var(--text-secondary)',
                   }}
                 >
                   {selectedProject.redactedPreviewLines.map((line, i) => (
@@ -442,41 +425,19 @@ export function ProjectsSection() {
                   ))}
                 </div>
 
-                {/* Editable Report Link Control */}
-                <div className="border-t pt-4" style={{ borderColor: 'var(--border-hairline)' }}>
-                  <label
-                    htmlFor="project-report-url"
-                    className="block font-mono text-xs uppercase tracking-wider"
-                    style={{ color: 'var(--text-secondary)' }}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4" style={{ borderColor: 'var(--border-hairline)' }}>
+                  <span className="font-mono text-xs" style={{ color: 'var(--text-secondary)' }}>
+                    RESPONSIBLE DISCLOSURE POLICY
+                  </span>
+                  <button
+                    type="button"
+                    onClick={scrollToContact}
+                    className="inline-flex min-h-[42px] items-center gap-2 px-5 py-2 font-mono text-xs font-semibold tracking-wider text-white whitespace-nowrap shrink-0"
+                    style={{ backgroundColor: 'var(--accent-primary)' }}
                   >
-                    Attach / Update Public Report URL (Optional)
-                  </label>
-                  <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-                    <input
-                      id="project-report-url"
-                      type="url"
-                      value={draftUrl}
-                      onChange={(e) => setDraftUrl(e.target.value)}
-                      placeholder="https://..."
-                      className="min-h-[42px] flex-1 border px-3 py-2 font-mono text-xs"
-                      style={{
-                        backgroundColor: 'var(--bg-canvas)',
-                        borderColor: 'var(--border-hairline)',
-                        color: 'var(--text-primary)',
-                      }}
-                    />
-                    <button
-                      type="button"
-                      onClick={saveProjectReportUrl}
-                      className="min-h-[42px] px-4 py-2 font-mono text-xs font-semibold text-white whitespace-nowrap shrink-0"
-                      style={{ backgroundColor: 'var(--accent-primary)' }}
-                    >
-                      Save Link
-                    </button>
-                  </div>
-                  {urlError && (
-                    <p className="mt-1.5 font-mono text-xs text-rose-500">{urlError}</p>
-                  )}
+                    <span>Find Vulnerabilities in Yours</span>
+                    <ArrowDownRight className="h-4 w-4" />
+                  </button>
                 </div>
               </div>
             </div>
@@ -527,7 +488,7 @@ export function ProjectsSection() {
               </div>
 
               <div className="mt-6 space-y-4">
-                {projects.map((p) => (
+                {PROJECTS_LIST.map((p) => (
                   <div
                     key={p.id}
                     className="flex flex-col justify-between gap-4 border p-4 sm:flex-row sm:items-center"
