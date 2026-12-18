@@ -1,11 +1,12 @@
-import { Github, Linkedin, Mail, Terminal } from 'lucide-react';
+import { Command, Github, Linkedin, Mail, Terminal } from 'lucide-react';
 import { CONTACT_INFO } from '../data/portfolioData';
 
 interface FooterProps {
   onReplayIntro: () => void;
+  onOpenConsole?: () => void;
 }
 
-export function Footer({ onReplayIntro }: FooterProps) {
+export function Footer({ onReplayIntro, onOpenConsole }: FooterProps) {
   return (
     <footer
       className="relative z-10 border-t"
@@ -65,6 +66,21 @@ export function Footer({ onReplayIntro }: FooterProps) {
           >
             <Mail className="h-4 w-4" />
           </a>
+          {onOpenConsole && (
+            <button
+              type="button"
+              onClick={onOpenConsole}
+              className="inline-flex h-10 items-center gap-1.5 border px-3 font-mono text-xs transition-colors hover:border-[var(--accent-bright)]"
+              style={{
+                borderColor: 'var(--border-hairline)',
+                backgroundColor: 'var(--bg-elevated)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <Command className="h-3.5 w-3.5" style={{ color: 'var(--accent-bright)' }} />
+              <span>Console</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={onReplayIntro}

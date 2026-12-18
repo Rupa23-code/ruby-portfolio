@@ -5,12 +5,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import type { Request, Response } from 'express';
+import nodemailer from 'nodemailer';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
+const TARGET_EMAIL = 'rupx.21@gmail.com';
 
 const DATA_DIR = path.resolve(__dirname, '.contact_data');
 const SUBMISSIONS_FILE = path.resolve(DATA_DIR, 'contact_submissions.json');
@@ -77,6 +79,45 @@ function persistSubmission(record: ContactSubmission): void {
   fs.writeFileSync(SUBMISSIONS_FILE, JSON.stringify(existing.slice(0, 500), null, 2), 'utf8');
 }
 
+async function dispatchEmail(record: ContactSubmission): Promise<boolean> {
+  const gmailUser = process.env.GMAIL_USER || process.env.SMTP_USER || TARGET_EMAIL;
+  const gmailPass = process.env.GMAIL_APP_PASSWORD || process.env.SMTP_PASS || '';
+  if (!gmailPass.trim()) {
+    return false;
+  }
+
+  const transporter = process.env.SMTP_HOST
+    ? nodemailer.createTransport({
+        host: process.env.SMTP_HOST,
+        port: Number(process.env.SMTP_PORT) || 465,
+        secure: (Number(process.env.SMTP_PORT) || 465) === 465,
+        auth: { user: gmailUser, pass: gmailPass },
+      })
+    : nodemailer.createTransport({
+        service: 'gmail',
+        auth: { user: gmailUser, pass: gmailPass },
+      });
+
+  await transporter.sendMail({
+    from: `"Portfolio Contact — ${record.name.replace(/"/g, '')}" <${gmailUser}>`,
+    to: TARGET_EMAIL,
+    replyTo: record.email,
+    subject: `[Portfolio Inquiry] ${record.subject}`,
+    text: [
+      `New inquiry received via Rupasri G. Portfolio`,
+      `Transmission ID: ${record.id}`,
+      `From: ${record.name} <${record.email}>`,
+      `Subject: ${record.subject}`,
+      `Received: ${record.receivedAt}`,
+      ``,
+      `Message:`,
+      record.message,
+    ].join('\n'),
+  });
+
+  return true;
+}
+
 async function createApp() {
   const app = express();
   app.set('trust proxy', 1);
@@ -86,7 +127,7 @@ async function createApp() {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
   });
 
-  app.post('/api/contact', (req: Request, res: Response) => {
+  app.post('/api/contact', async (req: Request, res: Response) => {
     const clientIp = req.ip || 'unknown';
     if (!checkRateLimit(clientIp)) {
       res.status(429).json({
@@ -139,17 +180,28 @@ async function createApp() {
       console.error('Failed to store contact submission:', err);
       res.status(500).json({
         ok: false,
-        error: 'Unable to record transmission right now. Please email rupx.21@gmail.com directly.',
+        error: `Unable to record transmission right now. Please email ${TARGET_EMAIL} directly.`,
       });
       return;
+    }
+
+    let emailDelivered = false;
+    try {
+      emailDelivered = await dispatchEmail(record);
+    } catch (err) {
+      console.error('Email dispatch error:', err);
+      emailDelivered = false;
     }
 
     res.status(201).json({
       ok: true,
       transmissionId,
       receivedAt,
-      recipient: 'rupx.21@gmail.com',
-      message: 'Transmission verified and logged for Rupasri G.',
+      recipient: TARGET_EMAIL,
+      emailDelivered,
+      message: emailDelivered
+        ? `Message delivered directly to ${TARGET_EMAIL}.`
+        : `Inquiry logged for ${TARGET_EMAIL}.`,
     });
   });
 

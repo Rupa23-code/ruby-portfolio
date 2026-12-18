@@ -2,12 +2,10 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowDownRight,
-  Check,
   Eye,
   FileLock2,
   FolderLock,
   Lock,
-  Pencil,
   X,
 } from 'lucide-react';
 import {
@@ -15,6 +13,7 @@ import {
   PROJECTS_LIST,
   type ProjectItem,
 } from '../data/portfolioData';
+import { ScrambleText } from './ScrambleText';
 
 const REPORT_PRIVACY_NOTICES: Record<string, { headline: string; detail: string }> = {
   'vips-vapt': {
@@ -38,18 +37,9 @@ const REPORT_PRIVACY_NOTICES: Record<string, { headline: string; detail: string 
 };
 
 export function ProjectsSection() {
-  const [reportCount, setReportCount] = useState<string>(() => {
-    try {
-      return localStorage.getItem('rupasri_report_count') || DEFAULT_REPORT_COUNT;
-    } catch {
-      return DEFAULT_REPORT_COUNT;
-    }
-  });
-  const [editingCount, setEditingCount] = useState(false);
-  const [draftCount, setDraftCount] = useState(reportCount);
-
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const [peekSanitized, setPeekSanitized] = useState(false);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -64,15 +54,6 @@ export function ProjectsSection() {
 
   const openReportModal = (project: ProjectItem) => {
     setSelectedProject(project);
-  };
-
-  const saveReportCount = () => {
-    const clean = draftCount.trim() || DEFAULT_REPORT_COUNT;
-    setReportCount(clean);
-    setEditingCount(false);
-    try {
-      localStorage.setItem('rupasri_report_count', clean);
-    } catch {}
   };
 
   const scrollToContact = () => {
@@ -91,7 +72,7 @@ export function ProjectsSection() {
       <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-mono text-xs tracking-widest" style={{ color: 'var(--accent-bright)' }}>
-            04. VULNERABILITY ASSESSMENTS
+            <ScrambleText text="04. VULNERABILITY ASSESSMENTS" />
           </p>
           <h2
             className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl"
@@ -130,57 +111,16 @@ export function ProjectsSection() {
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
           {/* Statistic Block */}
           <div className="relative z-10 lg:col-span-5">
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-xs tracking-widest" style={{ color: 'var(--accent-bright)' }}>
-                VERIFIED ARCHIVE METRIC
-              </span>
-              {!editingCount ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDraftCount(reportCount);
-                    setEditingCount(true);
-                  }}
-                  aria-label="Edit report count"
-                  className="inline-flex items-center gap-1 font-mono text-xs transition-opacity hover:opacity-80"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  <Pencil className="h-3 w-3" />
-                  <span>Edit</span>
-                </button>
-              ) : (
-                <div className="flex items-center gap-1.5">
-                  <input
-                    type="text"
-                    value={draftCount}
-                    onChange={(e) => setDraftCount(e.target.value.slice(0, 12))}
-                    aria-label="Report count value"
-                    className="w-20 border px-2 py-0.5 font-mono text-xs"
-                    style={{
-                      backgroundColor: 'var(--bg-elevated)',
-                      borderColor: 'var(--border-accent)',
-                      color: 'var(--text-primary)',
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={saveReportCount}
-                    aria-label="Save report count"
-                    className="inline-flex h-6 w-6 items-center justify-center text-white"
-                    style={{ backgroundColor: 'var(--accent-primary)' }}
-                  >
-                    <Check className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              )}
-            </div>
+            <span className="font-mono text-xs tracking-widest" style={{ color: 'var(--accent-bright)' }}>
+              VERIFIED ARCHIVE METRIC
+            </span>
 
             <div className="mt-3 flex items-baseline gap-3">
               <span
                 className="font-display text-5xl font-bold tracking-tight tabular-nums sm:text-6xl"
                 style={{ color: 'var(--text-primary)' }}
               >
-                {reportCount}
+                {DEFAULT_REPORT_COUNT}
               </span>
               <span
                 className="font-mono text-sm font-semibold tracking-wider uppercase"
@@ -229,28 +169,39 @@ export function ProjectsSection() {
 
               {/* Front Sheet */}
               <div
-                className="border p-5 transition-all duration-300 group-hover:translate-y-[-3px]"
+                onClick={() => setPeekSanitized((v) => !v)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setPeekSanitized((v) => !v);
+                  }
+                }}
+                className="cursor-pointer border p-5 transition-all duration-300 group-hover:translate-y-[-3px]"
                 style={{
                   backgroundColor: 'var(--bg-canvas)',
-                  borderColor: 'var(--border-accent)',
+                  borderColor: peekSanitized ? 'var(--accent-bright)' : 'var(--border-accent)',
                 }}
               >
                 <div className="flex items-center justify-between font-mono text-[11px]">
                   <span style={{ color: 'var(--accent-bright)' }}>DOC // SEC-015</span>
-                  <span style={{ color: 'var(--text-secondary)' }}>RESTRICTED</span>
+                  <span style={{ color: 'var(--text-secondary)' }}>
+                    {peekSanitized ? 'SANITIZED VIEW' : 'RESTRICTED'}
+                  </span>
                 </div>
                 <p className="mt-3 font-mono text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
                   Attack Surface &amp; Remediation Matrix
                 </p>
                 <div className="mt-3 space-y-2 font-mono text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                  <p className="blur-[2.5px] transition-all duration-300 group-hover:blur-none">
+                  <p className={`transition-all duration-300 group-hover:blur-none ${peekSanitized ? 'blur-none' : 'blur-[2.5px]'}`}>
                     Endpoint: /api/v1/[redacted] · Vector: Auth Boundary
                   </p>
-                  <p className="blur-[2.5px] transition-all duration-300 group-hover:blur-none">
+                  <p className={`transition-all duration-300 group-hover:blur-none ${peekSanitized ? 'blur-none' : 'blur-[2.5px]'}`}>
                     Evidence: Request replay verified in Burp Suite
                   </p>
                   <p style={{ color: 'var(--accent-bright)' }}>
-                    Hover preview · Sensitive identifiers masked
+                    {peekSanitized ? 'Tap again to re-mask metadata' : 'Hover or tap to inspect masked summary'}
                   </p>
                 </div>
               </div>
@@ -268,7 +219,7 @@ export function ProjectsSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.35, delay: idx * 0.08 }}
-            className="flex flex-col justify-between border p-6"
+            className="flex flex-col justify-between border p-6 transition-colors duration-200 hover:border-[var(--border-accent)]"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-hairline)',
@@ -470,7 +421,7 @@ export function ProjectsSection() {
               >
                 <div>
                   <p className="font-mono text-xs" style={{ color: 'var(--accent-bright)' }}>
-                    CLASSIFIED INDEX · {reportCount} SECURITY REPORTS
+                    CLASSIFIED INDEX · {DEFAULT_REPORT_COUNT} SECURITY REPORTS
                   </p>
                   <h3 className="mt-1 font-display text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>
                     Research Archive Index

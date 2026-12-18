@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Copy, Pause, Play } from 'lucide-react';
 import {
+  CONTACT_INFO,
   PROFILE_INFO,
   SKILL_CATEGORIES,
   TOOLS_LIST,
   type SecurityMode,
 } from '../data/portfolioData';
+import { ScrambleText } from './ScrambleText';
 
 interface AboutSectionProps {
   mode: SecurityMode;
@@ -82,6 +84,18 @@ function ToolGlyph({ id, color }: { id: string; color: string }) {
 export function AboutSection({ mode }: AboutSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [copiedId, setCopiedId] = useState(false);
+
+  const handleCopyDossier = async () => {
+    const summary = `Rupasri G. | Cybersecurity Researcher & VAPT Analyst | ${CONTACT_INFO.email}`;
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopiedId(true);
+      window.setTimeout(() => setCopiedId(false), 1800);
+    } catch {
+      setCopiedId(false);
+    }
+  };
 
   useEffect(() => {
     if (paused) return;
@@ -115,7 +129,7 @@ export function AboutSection({ mode }: AboutSectionProps) {
       <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-mono text-xs tracking-widest" style={{ color: 'var(--accent-bright)' }}>
-            01. RESEARCHER PROFILE
+            <ScrambleText text="01. RESEARCHER PROFILE" />
           </p>
           <h2
             className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl"
@@ -157,29 +171,40 @@ export function AboutSection({ mode }: AboutSectionProps) {
           }}
         >
           <div
-            className="mb-6 flex items-center justify-between border-b pb-4"
+            className="mb-6 flex items-center justify-between gap-2 border-b pb-4"
             style={{ borderColor: 'var(--border-hairline)' }}
           >
             <h3 className="font-display text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>
               Researcher Dossier
             </h3>
-            <span className="font-mono text-xs" style={{ color: 'var(--accent-bright)' }}>
-              ID: RG-SEC
-            </span>
+            <button
+              type="button"
+              onClick={handleCopyDossier}
+              className="inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-xs transition-colors hover:border-[var(--accent-bright)]"
+              style={{
+                borderColor: 'var(--border-hairline)',
+                backgroundColor: 'var(--bg-elevated)',
+                color: 'var(--accent-bright)',
+              }}
+              title="Copy researcher card details"
+            >
+              {copiedId ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+              <span>{copiedId ? 'COPIED' : 'ID: RG-SEC'}</span>
+            </button>
           </div>
 
           <dl className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
             {PROFILE_INFO.dossier.map((item) => (
               <div
                 key={item.label}
-                className="flex items-baseline justify-between gap-4 py-3"
+                className="flex items-baseline justify-between gap-4 px-1 py-3 transition-colors duration-150 hover:bg-[var(--bg-elevated)]"
                 style={{ borderColor: 'var(--border-hairline)' }}
               >
                 <dt className="font-mono text-xs uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
                   {item.label}
                 </dt>
                 <dd className="text-right text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
-                  {item.value}
+                  <ScrambleText text={item.value} />
                 </dd>
               </div>
             ))}
@@ -254,7 +279,7 @@ export function AboutSection({ mode }: AboutSectionProps) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                className="flex flex-col justify-between border p-6"
+                className="flex flex-col justify-between border p-6 transition-colors duration-200 hover:border-[var(--accent-bright)]"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: slotIdx === 0 ? 'var(--border-accent)' : 'var(--border-hairline)',
@@ -343,7 +368,7 @@ export function AboutSection({ mode }: AboutSectionProps) {
           {SKILL_CATEGORIES.map((cat, idx) => (
             <div
               key={cat.id}
-              className={`border p-6 ${idx === 4 ? 'md:col-span-2 lg:col-span-1' : ''}`}
+              className={`border p-6 transition-colors duration-200 hover:border-[var(--border-accent)] ${idx === 4 ? 'md:col-span-2 lg:col-span-1' : ''}`}
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-hairline)',

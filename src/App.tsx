@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import type { SecurityMode } from './data/portfolioData';
 import { TerminalIntro } from './components/TerminalIntro';
+import { CommandPalette } from './components/CommandPalette';
 import { SecurityBackground } from './components/SecurityBackground';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
@@ -31,6 +32,8 @@ export default function App() {
     }
   });
 
+  const [consoleOpen, setConsoleOpen] = useState(false);
+
   useEffect(() => {
     const root = document.documentElement;
     if (mode === 'red') {
@@ -42,6 +45,19 @@ export default function App() {
       localStorage.setItem('rupasri_security_mode', mode);
     } catch {}
   }, [mode]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setConsoleOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setConsoleOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const handleDismissIntro = useCallback(() => {
     setShowIntro(false);
@@ -58,12 +74,23 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen overflow-x-clip">
         <TerminalIntro visible={showIntro} mode={mode} onComplete={handleDismissIntro} />
+        <CommandPalette
+          open={consoleOpen}
+          onClose={() => setConsoleOpen(false)}
+          mode={mode}
+          onToggleMode={setMode}
+          onReplayIntro={handleReplayIntro}
+        />
         <SecurityBackground mode={mode} />
 
         <Navbar />
 
         <main>
-          <HeroSection mode={mode} onToggleMode={setMode} />
+          <HeroSection
+            mode={mode}
+            onToggleMode={setMode}
+            onOpenConsole={() => setConsoleOpen(true)}
+          />
           <AboutSection mode={mode} />
           <EducationSection />
           <ExperienceSection />
@@ -72,7 +99,10 @@ export default function App() {
           <ContactSection />
         </main>
 
-        <Footer onReplayIntro={handleReplayIntro} />
+        <Footer
+          onReplayIntro={handleReplayIntro}
+          onOpenConsole={() => setConsoleOpen(true)}
+        />
       </div>
     </MotionConfig>
   );

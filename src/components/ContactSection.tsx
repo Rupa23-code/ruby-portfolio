@@ -16,6 +16,8 @@ interface TransmissionReceipt {
   transmissionId: string;
   receivedAt: string;
   recipient: string;
+  emailDelivered: boolean;
+  mailtoHref: string;
 }
 
 export function ContactSection() {
@@ -56,10 +58,18 @@ export function ContactSection() {
         return;
       }
 
+      const submittedSubject = subject.trim();
+      const submittedBody = `From: ${name.trim()} (${email.trim()})\n\n${message.trim()}`;
+      const mailtoHref = `mailto:${CONTACT_INFO.email}?subject=${encodeURIComponent(
+        submittedSubject
+      )}&body=${encodeURIComponent(submittedBody)}`;
+
       setReceipt({
         transmissionId: data.transmissionId,
         receivedAt: data.receivedAt,
         recipient: data.recipient,
+        emailDelivered: Boolean(data.emailDelivered),
+        mailtoHref,
       });
       setName('');
       setEmail('');
@@ -225,7 +235,9 @@ export function ContactSection() {
                 </div>
 
                 <h3 className="mt-3 font-display text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>
-                  Message Delivered to Research Inbox
+                  {receipt.emailDelivered
+                    ? 'Email Delivered to rupx.21@gmail.com'
+                    : 'Inquiry Recorded — Send Directly via Email'}
                 </h3>
 
                 <div
@@ -241,12 +253,24 @@ export function ContactSection() {
                   <p>&gt; Timestamp: {new Date(receipt.receivedAt).toLocaleString()}</p>
                   <p>&gt; Recipient: {receipt.recipient}</p>
                   <p style={{ color: 'var(--accent-bright)' }}>
-                    &gt; Status: VERIFIED_DELIVERY
+                    &gt; Status:{' '}
+                    {receipt.emailDelivered
+                      ? 'EMAIL_DELIVERED'
+                      : 'LOGGED_ON_SERVER (SMTP secret not configured — use Send via Email App below)'}
                   </p>
                 </div>
               </div>
 
-              <div>
+              <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href={receipt.mailtoHref}
+                  className="inline-flex min-h-[44px] items-center gap-2 px-5 py-2.5 font-mono text-xs font-semibold tracking-wider text-white"
+                  style={{ backgroundColor: 'var(--accent-primary)' }}
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  <span>Open in Email App</span>
+                </a>
+
                 <button
                   type="button"
                   onClick={() => setReceipt(null)}
