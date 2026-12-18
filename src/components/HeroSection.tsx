@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowDownRight, ImagePlus, RotateCcw, Shield, Terminal } from 'lucide-react';
-import { HERO_MEDIA, PROFILE_INFO, type SecurityMode } from '../data/portfolioData';
+import { ArrowDownRight, Download, ImagePlus, RotateCcw, Shield, Terminal } from 'lucide-react';
+import { HERO_MEDIA, PROFILE_INFO, RESUME_FILE, type SecurityMode } from '../data/portfolioData';
 
 interface HeroSectionProps {
   mode: SecurityMode;
@@ -178,14 +178,14 @@ export function HeroSection({ mode, onToggleMode }: HeroSectionProps) {
         </div>
       </div>
 
-      {/* Split-Screen Cinematic Hero */}
-      <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
+      {/* Split-Screen Cinematic Hero — Portrait sits directly next to Name */}
+      <div className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-12 lg:gap-10">
         {/* Left Column */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col justify-between border p-6 sm:p-10 lg:col-span-7"
+          className="flex flex-col justify-between border p-6 sm:col-span-7 sm:p-8 lg:p-10"
           style={{
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-hairline)',
@@ -204,20 +204,48 @@ export function HeroSection({ mode, onToggleMode }: HeroSectionProps) {
               <span>{PROFILE_INFO.statusLabel}</span>
             </div>
 
-            <h1
-              className="font-display text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl"
-              style={{ color: 'var(--text-primary)', lineHeight: 1.04 }}
-            >
-              {PROFILE_INFO.brandMark}
-            </h1>
+            {/* Name row with inline portrait on ultra-narrow (<640px) screens so image stays next to name */}
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <h1
+                  className="font-display text-3xl font-bold tracking-tight sm:text-5xl lg:text-6xl"
+                  style={{ color: 'var(--text-primary)', lineHeight: 1.04 }}
+                >
+                  {PROFILE_INFO.brandMark}
+                </h1>
 
-            <div
-              className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-sm tracking-wider"
-              style={{ color: 'var(--accent-bright)' }}
-            >
-              <span>CYBERSECURITY RESEARCHER</span>
-              <span aria-hidden="true">·</span>
-              <span>VAPT ANALYST</span>
+                <div
+                  className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs tracking-wider sm:mt-4 sm:text-sm"
+                  style={{ color: 'var(--accent-bright)' }}
+                >
+                  <span>CYBERSECURITY RESEARCHER</span>
+                  <span aria-hidden="true">·</span>
+                  <span>VAPT ANALYST</span>
+                </div>
+              </div>
+
+              {/* Compact side-by-side portrait only for <640px mobile */}
+              <div
+                className="relative h-28 w-24 shrink-0 overflow-hidden border sm:hidden"
+                style={{
+                  backgroundColor: mode === 'red' ? '#090607' : '#142641',
+                  borderColor: 'var(--border-accent)',
+                }}
+              >
+                {!imageError ? (
+                  <img
+                    src={currentSrc}
+                    alt={activeMedia.alt}
+                    referrerPolicy="no-referrer"
+                    onError={() => setImageError(true)}
+                    className="h-full w-full object-cover object-center"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center">
+                    <Terminal className="h-6 w-6" style={{ color: 'var(--accent-bright)' }} />
+                  </div>
+                )}
+              </div>
             </div>
 
             <p
@@ -240,20 +268,34 @@ export function HeroSection({ mode, onToggleMode }: HeroSectionProps) {
               <button
                 type="button"
                 onClick={() => scrollToSection('projects')}
-                className="inline-flex min-h-[44px] items-center gap-2 px-6 py-3 font-mono text-xs font-semibold tracking-wider text-white whitespace-nowrap shrink-0 transition-transform duration-200 hover:-translate-y-0.5"
+                className="inline-flex min-h-[44px] items-center gap-2 px-5 py-3 font-mono text-xs font-semibold tracking-wider text-white whitespace-nowrap shrink-0 transition-transform duration-200 hover:-translate-y-0.5"
                 style={{ backgroundColor: 'var(--accent-primary)' }}
               >
                 <span>EXPLORE MY WORK</span>
                 <ArrowDownRight className="h-4 w-4" />
               </button>
 
-              <button
-                type="button"
-                onClick={() => scrollToSection('about')}
+              <a
+                href={RESUME_FILE.url}
+                download={RESUME_FILE.downloadName}
                 className="inline-flex min-h-[44px] items-center gap-2 border px-5 py-3 font-mono text-xs font-medium tracking-wider whitespace-nowrap shrink-0 transition-colors duration-200"
                 style={{
                   borderColor: 'var(--border-accent)',
                   backgroundColor: 'var(--bg-elevated)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <Download className="h-3.5 w-3.5" style={{ color: 'var(--accent-bright)' }} />
+                <span>DOWNLOAD RESUME</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={() => scrollToSection('about')}
+                className="inline-flex min-h-[44px] items-center border px-4 py-3 font-mono text-xs font-medium tracking-wider whitespace-nowrap shrink-0 transition-colors duration-200"
+                style={{
+                  borderColor: 'var(--border-hairline)',
+                  backgroundColor: 'transparent',
                   color: 'var(--text-primary)',
                 }}
               >
@@ -263,7 +305,7 @@ export function HeroSection({ mode, onToggleMode }: HeroSectionProps) {
               <button
                 type="button"
                 onClick={() => scrollToSection('contact')}
-                className="inline-flex min-h-[44px] items-center px-4 py-3 font-mono text-xs font-medium tracking-wider whitespace-nowrap shrink-0 transition-opacity hover:opacity-80"
+                className="inline-flex min-h-[44px] items-center px-3 py-3 font-mono text-xs font-medium tracking-wider whitespace-nowrap shrink-0 transition-opacity hover:opacity-80"
                 style={{ color: 'var(--accent-bright)' }}
               >
                 [ LET&apos;S CONNECT ]
@@ -302,12 +344,12 @@ export function HeroSection({ mode, onToggleMode }: HeroSectionProps) {
           </div>
         </motion.div>
 
-        {/* Right Column — Dominant Editorial Masked Portrait */}
+        {/* Right Column — Dominant Editorial Masked Portrait Next to Name (sm+) */}
         <motion.div
           initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="relative min-h-[480px] overflow-hidden border lg:col-span-5 lg:min-h-[580px]"
+          className="relative hidden min-h-[520px] overflow-hidden border sm:col-span-5 sm:block lg:min-h-[580px]"
           style={{
             backgroundColor: mode === 'red' ? '#090607' : '#142641',
             borderColor: 'var(--border-accent)',
@@ -429,7 +471,7 @@ export function HeroSection({ mode, onToggleMode }: HeroSectionProps) {
                 className="inline-flex h-8 items-center gap-1.5 border border-white/25 px-2.5 font-mono text-[11px] text-white/90 transition-colors hover:bg-white/10"
               >
                 <ImagePlus className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Swap</span>
+                <span className="hidden lg:inline">Swap</span>
               </button>
             </div>
           </div>

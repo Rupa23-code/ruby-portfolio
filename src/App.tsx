@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import type { SecurityMode } from './data/portfolioData';
-import { CustomCursor } from './components/CustomCursor';
 import { TerminalIntro } from './components/TerminalIntro';
 import { SecurityBackground } from './components/SecurityBackground';
 import { Navbar } from './components/Navbar';
@@ -58,7 +57,6 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen overflow-x-clip">
-        <CustomCursor mode={mode} />
         <TerminalIntro visible={showIntro} mode={mode} onComplete={handleDismissIntro} />
         <SecurityBackground mode={mode} />
 
