@@ -1,0 +1,112 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  :root {
+    --bg-canvas: #F5F1E9;
+    --bg-surface: #FFFEFA;
+    --bg-elevated: #EDE6DA;
+    --bg-accent-deep: #142641;
+    --accent-primary: #2457A6;
+    --accent-bright: #4785D9;
+    --text-primary: #17243A;
+    --text-secondary: #4F5D73;
+    --border-hairline: rgba(20, 38, 65, 0.14);
+    --border-accent: rgba(36, 87, 166, 0.34);
+    --glow-accent: rgba(71, 133, 217, 0.18);
+    --grid-line: rgba(36, 87, 166, 0.065);
+  }
+
+  .dark {
+    --bg-canvas: #090607;
+    --bg-surface: #17080C;
+    --bg-elevated: #240B12;
+    --bg-accent-deep: #3A0D19;
+    --accent-primary: #B51F3A;
+    --accent-bright: #E53950;
+    --text-primary: #F5EDEF;
+    --text-secondary: #A99AA0;
+    --border-hairline: rgba(229, 57, 80, 0.16);
+    --border-accent: rgba(229, 57, 80, 0.38);
+    --glow-accent: rgba(229, 57, 80, 0.2);
+    --grid-line: rgba(229, 57, 80, 0.065);
+  }
+
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+    transition: background-color 350ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 350ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-bright);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.cyber-grid-bg {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+@keyframes scanSweep {
+  0% {
+    transform: translateY(-10vh);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.45;
+  }
+  85% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(110vh);
+    opacity: 0;
+  }
+}
+
+.scan-beam {
+  animation: scanSweep 11s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .scan-beam {
+    animation: none;
+    display: none;
+  }
+}
