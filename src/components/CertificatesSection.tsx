@@ -97,7 +97,7 @@ export function CertificatesSection() {
                       src={cert.fileUrl}
                       alt={`${cert.title} — ${cert.organization}`}
                       referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+                      className="h-full w-full bg-white/95 object-contain p-1.5 transition-transform duration-300 ease-out group-hover:scale-105"
                     />
                   ) : (
                     <div className="relative h-full w-full overflow-hidden">
